@@ -20,7 +20,7 @@ Lee `DESIGN_SYSTEM.md` para tokens y componentes y `PLAN.md` para el estado del 
 - Único cliente de la API oficial: `src/lib/metro/client.ts`. Los componentes usan hooks SWR (`src/lib/metro/hooks.ts`) contra `/api/metro/*`; nunca llaman a `api.metrobilbao.eus` desde el navegador.
 - Catálogo estático (estaciones, fotos, salidas, POIs, PDF) en `src/data/metro/catalog.json`, generado por `pnpm sync:metro`. Nunca se edita a mano.
 - Tiempo real: **sin polling**. Se pide al montar, al volver a la pestaña (máx. 1/30 s) y con el botón de actualizar (`refreshMetroLive`). Siempre se muestra la edad del dato (`LiveBadge`). Caché edge `s-maxage=10`.
-- Otros transportes (Bilbobus, Bizkaibus, Renfe) están ocultos con `NEXT_PUBLIC_ENABLED_TRANSPORTS`; no los borres.
+- Redes visibles según `NEXT_PUBLIC_ENABLED_TRANSPORTS` (`src/lib/networks.ts`): por defecto todas menos Renfe. Cada red fija su paleta con `.net-*` en su layout.
 
 ## Checklist antes de dar una pantalla por terminada
 - [ ] Skeleton con el mismo layout; sin saltos de CLS.

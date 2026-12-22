@@ -8,9 +8,10 @@ const SIRI_SX = 'https://opendata.euskadi.eus/transport/moveuskadi/bizkaibus/sir
 const SCHEDULES = 'http://apps.bizkaia.eus/BBOA000M/rest/BBOA/GetLineasHorarios';
 const TIMEOUT_MS = 8000;
 
+/** `revalidate` 0 = dato en vivo, sin la Data Cache de Next. */
 async function getText(url: string, revalidate: number, fresh = false): Promise<string> {
     const res = await fetch(url, {
-        ...(fresh ? { cache: 'no-store' as const } : { next: { revalidate } }),
+        ...(fresh || revalidate === 0 ? { cache: 'no-store' as const } : { next: { revalidate } }),
         signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     if (!res.ok) throw new Error(`Bizkaibus ${res.status} ${new URL(url).pathname}`);
@@ -67,7 +68,7 @@ interface PasoRaw {
 }
 
 export async function fetchStopArrivals(code: string, fresh = false): Promise<StopArrivals> {
-    const text = await getText(`${TQ}/GetPasoParadaMobile_JSON?callback=&strLinea=&strParada=${code}`, 10, fresh);
+    const text = await getText(`${TQ}/GetPasoParadaMobile_JSON?callback=&strLinea=&strParada=${code}`, 0, fresh);
     const raw = parseLooseJson<PasoRaw>(text);
     const xml = raw.Resultado ?? '';
     const arrivals: StopArrival[] = [...xml.matchAll(/<PasoParada>([\s\S]*?)<\/PasoParada>/g)]

@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { fetchWidgetStations, parseStationCodes } from '@/lib/metro/client';
 
-export const revalidate = 10;
+export const dynamic = 'force-dynamic';
 
 /**
  * Payload mínimo para widgets (Scriptable, Atajos de iOS, Tasker…): una sola petición para

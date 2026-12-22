@@ -1,6 +1,7 @@
 'use client';
 
 import useSWR, { mutate } from 'swr';
+import { markReceived, useLive } from '@/lib/live';
 import { saveLastGood } from '@/lib/metro/lastGood';
 import type { BizkaibusAlert, Connection, LineSchedule, StopArrivals } from './types';
 
@@ -16,7 +17,10 @@ const fetcher = async <T,>(url: string): Promise<T> => {
     if (!res.ok) throw new Error(String(res.status));
     const json = (await res.json()) as T;
     // Guarda el último dato bueno de la parada para enseñarlo (marcado como antiguo) si luego se abre sin conexión.
-    if (isLiveKey(url)) saveLastGood(url, json);
+    if (isLiveKey(url)) {
+        markReceived(url);
+        saveLastGood(url, json);
+    }
     return json;
 };
 
@@ -36,7 +40,8 @@ export function refreshBizkaibusLive() {
 }
 
 export function useBizkaibusStop(code: string | null) {
-    return useSWR<StopArrivals>(code ? `/api/bizkaibus/stop/${code}` : null, fetcher, LIVE);
+    const key = code ? `/api/bizkaibus/stop/${code}` : null;
+    return useLive(key, useSWR<StopArrivals>(key, fetcher, LIVE));
 }
 
 /** Avisos de la red: cambian poco, se piden al abrir y al volver (máx. 1 vez cada 5 min). */

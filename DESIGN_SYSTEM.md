@@ -10,16 +10,18 @@ Dirección: **Apple-fluido + color de línea**. Superficies limpias y translúci
 5. **Restricción.** Un acento por pantalla, pocas sombras, sin gradientes decorativos salvo el scrim de la foto.
 
 ## Tokens (CSS variables en `globals.css`)
+Cada color se escribe una vez con `light-dark()`. Cada red cambia `--brand`, `--accent` (fondo con texto blanco) y `--accent-text` (texto sobre superficie) con su clase `.net-*`; usa esas en pantallas compartidas.
+
 | Token | Claro | Oscuro | Uso |
 |---|---|---|---|
 | `--bg` | `#F2F2F7` | `#000000` | Fondo de app |
 | `--surface` | `#FFFFFF` | `#1C1C1E` | Tarjetas |
 | `--surface-2` | `#F7F7FA` | `#2C2C2E` | Filas, inputs |
-| `--glass` | `rgba(255,255,255,.72)` | `rgba(28,28,30,.72)` | Cabeceras/tab bar con `backdrop-blur(20px) saturate(180%)` |
+| `--glass` | `rgba(255,255,255,.72)` | `rgba(28,28,30,.72)` | Tab bar y botones flotantes con `backdrop-blur(20px) saturate(180%)`; las cabeceras fijas son opacas (`--bg`) |
 | `--ink` | `#0B0B0F` | `#FFFFFF` | Texto principal |
 | `--ink-2` | `#6B6B73` | `#98989F` | Texto secundario (contraste ≥ 4.5) |
 | `--hairline` | `rgba(0,0,0,.08)` | `rgba(255,255,255,.10)` | Bordes 1px |
-| `--metro` | `#F14E2D` | `#FF6A4D` | Marca Metro Bilbao / acento |
+| `--metro` | `#D93E14` | `#F0583A` | Marca Metro Bilbao / acento |
 | `--l1` | `#D93E14` | `#F0583A` | Línea 1 (Etxebarri–Plentzia), color oficial |
 | `--l2` | `#000000` | `#E5E5EA` | Línea 2 (Basauri–Kabiezes), oficial; en oscuro invierte |
 | `--l3` | `#E1007A` | `#E1007A` | Línea 3 (Matiko–Kukullaga), oficial |
@@ -41,8 +43,8 @@ Chip de línea: fondo `--l1`/`--l2`, texto blanco (L2 oscuro: texto `--bg`).
 - Hit area mínima 44×44 (pseudo-elemento si el icono es menor).
 
 ## Componentes
-- **StationHero** — foto (`next/image`, blur LQIP) con scrim inferior `linear-gradient(to top, rgba(0,0,0,.65), transparent 60%)`, nombre grande, chips de línea, zona, botón favorito. Parallax ≤ 24 px.
-- **DirectionGroup** — título "Hacia Basauri · Etxebarri" / "Hacia Kabiezes · Plentzia" + lista de `TrainRow`. Estado vacío: "Sin trenes ahora".
+- **Cabecera de estación** (en `MetroStationView`) — foto (`next/image`, blur LQIP) con scrim inferior `linear-gradient(to top, rgba(0,0,0,.65), transparent 60%)`, nombre grande, chips de línea, zona, botón favorito. Parallax ≤ 24 px.
+- **DirectionSection** (`metro/parts.tsx`) — título "Basauri · Etxebarri" / "Kabiezes · Plentzia" (solo el destino) + lista de `TrainRow`. Estado vacío: "Sin trenes ahora".
 - **TrainRow** — `LineChip` + destino + vagones + hora de llegada; a la derecha minutos (`0` → "Ya aquí"). El primero es destacado (minutos grandes, barra de progreso).
 - **LiveBadge** — botón de actualizar con edad del dato ("Actualizado · hace 12 s"); ámbar y "Desactualizado" a partir de 60 s o sin conexión.
 - **SegmentedTabs** (`ui.tsx`) — control tipo iOS con indicador compartido (`layoutId`). Uso: Próximos trenes / Horario en el trayecto.
@@ -51,8 +53,8 @@ Chip de línea: fondo `--l1`/`--l2`, texto blanco (L2 oscuro: texto `--bg`).
 - **NetworkMark** (`brand.tsx`) — distintivo propio de cada red: círculo de su color con el icono Lucide de su vehículo en blanco (`inverse`: blanco con el icono de color, para cabeceras de color). No se usan logotipos de los operadores.
 - **Esquema de redes** (`HubHome.tsx`) — la home lista las redes como paradas de una vía vertical (`--track`); filas de 76 px, la vía se dibuja al entrar y cada parada aparece al llegar.
 - **BottomSheet** (`ui.tsx`) — spring, arrastrable hacia abajo, backdrop con blur, Esc/fondo para cerrar, salida animada. Uso: detalle de avisos (`IncidentsBanner`).
-- **ExitList** — salidas con iconos de ascensor / nocturno / accesible.
-- **ServiceBanner** — aviso de mantenimiento/incidencia de `/api/metro/status`.
+- **ExitBadges** (`metro/parts.tsx`) — salidas con iconos de ascensor / nocturno / accesible.
+- **Aviso de servicio** (en `MetroStationView`) — aviso de mantenimiento/incidencia de `/api/metro/status`.
 
 ## Movimiento
 - Solo `transform` y `opacity`. Nunca `transition: all`.

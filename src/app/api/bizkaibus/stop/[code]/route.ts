@@ -9,7 +9,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ code: string }>
     try {
         const fresh = new URL(req.url).searchParams.has('fresh');
         const data = await fetchStopArrivals(code, fresh);
-        return NextResponse.json(data, { headers: { 'Cache-Control': fresh ? 'no-store' : 'public, s-maxage=10' } });
+        return NextResponse.json(data, { headers: { 'Cache-Control': fresh ? 'no-store' : 'public, max-age=0, s-maxage=10' } });
     } catch {
         return NextResponse.json({ error: 'upstream unavailable' }, { status: 502, headers: { 'Cache-Control': 'no-store' } });
     }

@@ -64,7 +64,7 @@ export function NetworkMark({ network, size = 40, inverse = false, muted = false
  */
 export function NetworkHero({ network, actions, children }: { network: NetworkId; actions?: ReactNode; children?: ReactNode }) {
     return (
-        <header className="relative overflow-hidden rounded-b-[28px]" style={{ background: 'linear-gradient(160deg, var(--brand), var(--brand-2))', color: 'var(--brand-ink)' }}>
+        <header className="bt-hero relative overflow-hidden rounded-b-[28px]" style={{ background: 'linear-gradient(160deg, var(--brand), var(--brand-2))', color: 'var(--brand-ink)' }}>
             <div className="mx-auto flex max-w-2xl items-center gap-2 px-3 pb-4 pt-[max(1.25rem,env(safe-area-inset-top))]">
                 <Link href="/" aria-label="Todas las redes" className="bt-press grid h-11 w-11 shrink-0 place-items-center rounded-full text-white transition-colors duration-150 hover:bg-white/15">
                     <ChevronLeft className="h-6 w-6" strokeWidth={2} aria-hidden />

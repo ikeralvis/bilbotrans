@@ -11,7 +11,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ code: string }>
         const fresh = sp.has('fresh');
         // `full`: varios trenes por sentido (parada); sin él, la ficha ligera de la home y los widgets.
         const data = sp.has('full') ? await fetchStationFull(code, 'es', fresh) : await fetchStationLive(code, 'es', fresh);
-        return NextResponse.json(data, { headers: { 'Cache-Control': fresh ? 'no-store' : 'public, s-maxage=10' } });
+        return NextResponse.json(data, { headers: { 'Cache-Control': fresh ? 'no-store' : 'public, max-age=0, s-maxage=10' } });
     } catch {
         return NextResponse.json({ error: 'upstream unavailable' }, { status: 502, headers: { 'Cache-Control': 'no-store' } });
     }

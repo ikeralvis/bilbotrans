@@ -304,6 +304,35 @@ select {
   backdrop-filter: blur(20px) saturate(180%);
 }
 
+/* Cabeceras fijas opacas: translúcidas dejaban ver el contenido pasando por detrás del notch. */
+header.bt-glass {
+  background: var(--bg);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* Franja opaca bajo la barra de estado, para las pantallas sin cabecera fija. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: env(safe-area-inset-top);
+  background: var(--statusbar, var(--bg));
+  z-index: 40;
+  pointer-events: none;
+}
+:root:has(.bt-hero) {
+  --statusbar: var(--brand);
+}
+
+/* Instalada: el gesto de deslizar lo gestiona `PullToRefresh`, no el navegador. */
+@media (display-mode: standalone) {
+  html,
+  body {
+    overscroll-behavior-y: contain;
+  }
+}
+
 .bt-card {
   background: var(--surface);
   border-radius: 20px;

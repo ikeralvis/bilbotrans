@@ -6,6 +6,7 @@ import { FavoritesProvider } from '@/context/FavoritesContext';
 import { GeolocationProvider } from '@/context/GeolocationContext';
 import { PWAClient } from '@/components/shared/PWAClient';
 import { ResumeRefresh } from '@/components/shared/ResumeRefresh';
+import { PullToRefresh } from '@/components/shared/PullToRefresh';
 
 export function Providers({ children }: { children: ReactNode }) {
   return (
@@ -14,6 +15,7 @@ export function Providers({ children }: { children: ReactNode }) {
         <GeolocationProvider>
           <PWAClient />
           <ResumeRefresh />
+          <PullToRefresh />
           {children}
         </GeolocationProvider>
       </FavoritesProvider>

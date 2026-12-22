@@ -130,7 +130,11 @@ Todas responden JSON. Las de directo llevan `fetchedAt` (epoch ms) para que la i
 | Horas de paso programadas (Bilbobus) | 5 min |
 | Búsqueda y cercanas | 24 h (catálogos estáticos) |
 
-Al pulsar «Actualizar» la petición lleva un parámetro de frescura y responde con `no-store`, saltándose el CDN. El service worker (`public/sw.js`) usa *network-first* para las páginas y no cachea el tiempo real.
+El tiempo real no pasa por la Data Cache de Next (`cache: 'no-store'` hacia el operador): con `revalidate`, pasado el plazo devuelve la respuesta vieja y revalida por detrás. Al navegador se le envía `max-age=0`.
+
+En el móvil (`src/lib/live.ts`), un dato recibido más de 30 s antes de abrir la pantalla o de volver a la app no se enseña mientras llega el nuevo (salvo que la petición falle), y los trenes que ya han salido se quitan solos.
+
+Al pulsar «Actualizar», o al deslizar hacia abajo en la app instalada (`PullToRefresh`), la petición lleva un parámetro de frescura y responde con `no-store`, saltándose el CDN. El service worker (`public/sw.js`) usa *network-first* para las páginas y no cachea el tiempo real.
 
 ## Licencias y atribución
 

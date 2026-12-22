@@ -6,9 +6,10 @@ import { plainText } from './incidents';
 const BASE = 'https://api.metrobilbao.eus';
 const TIMEOUT_MS = 6000;
 
+/** `revalidate` 0 = dato en vivo: nunca de la Data Cache de Next, que pasado el plazo devuelve la respuesta vieja. */
 async function getJson<T>(path: string, revalidate: number, fresh = false): Promise<T> {
     const res = await fetch(`${BASE}${path}`, {
-        ...(fresh ? { cache: 'no-store' as const } : { next: { revalidate } }),
+        ...(fresh || revalidate === 0 ? { cache: 'no-store' as const } : { next: { revalidate } }),
         signal: AbortSignal.timeout(TIMEOUT_MS),
         headers: { Accept: 'application/json' },
     });
@@ -42,7 +43,7 @@ export interface StationLive {
 }
 
 export async function fetchStationLive(code: string, lang = 'es', fresh = false): Promise<StationLive> {
-    const raw = await getJson<StationRaw>(`/api/stations/${code}?lang=${lang}`, 10, fresh);
+    const raw = await getJson<StationRaw>(`/api/stations/${code}?lang=${lang}`, 0, fresh);
     // `platforms.Entrances[].message_*` es un rótulo de toda la red (repite el aviso de otras estaciones): se ignora.
     // Solo valen los avisos propios de esta estación.
     const notices = (raw.issues ?? [])
@@ -70,7 +71,7 @@ export async function fetchStationFull(code: string, lang = 'es', fresh = false)
     const neighbors = neighborsBySide(code);
     const jobs = (['inland', 'coast'] as Side[]).flatMap((side) =>
         neighbors[side].map(async (n) => {
-            const raw = await getJson<RouteRaw>(`/metro/real-time/${code}/${n.code}`, 10, fresh);
+            const raw = await getJson<RouteRaw>(`/metro/real-time/${code}/${n.code}`, 0, fresh);
             return raw.trains.map(
                 (t): Train => ({
                     line: lineOfDestination(t.direction, n.lines),
@@ -129,7 +130,7 @@ export interface RouteLive {
 }
 
 export async function fetchRouteLive(from: string, to: string, fresh = false): Promise<RouteLive> {
-    const raw = await getJson<RouteRaw>(`/metro/real-time/${from}/${to}`, 10, fresh);
+    const raw = await getJson<RouteRaw>(`/metro/real-time/${from}/${to}`, 0, fresh);
     return {
         from: raw.trip.fromStation,
         to: raw.trip.toStation,

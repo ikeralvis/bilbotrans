@@ -41,3 +41,5 @@ yarn-error.log*
 next-env.d.ts
 
 /arin-main
+# graphify (se regenera con: graphify update .)
+graphify-out/

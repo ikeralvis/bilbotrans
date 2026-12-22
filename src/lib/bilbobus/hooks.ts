@@ -1,6 +1,7 @@
 'use client';
 
 import useSWR, { mutate } from 'swr';
+import { markReceived, useLive } from '@/lib/live';
 import { saveLastGood } from '@/lib/metro/lastGood';
 import type { BbLineWaiting, BbStopWaiting } from './types';
 
@@ -15,6 +16,7 @@ const fetcher = async <T,>(url: string): Promise<T> => {
     const res = fresh ? await fetch(`${url}?fresh=${Date.now()}`, { cache: 'no-store' }) : await fetch(url);
     if (!res.ok) throw new Error(String(res.status));
     const json = (await res.json()) as T;
+    markReceived(url);
     saveLastGood(url, json);
     return json;
 };
@@ -38,9 +40,11 @@ export function refreshBilbobusLive() {
 }
 
 export function useBbStop(code: string | null) {
-    return useSWR<BbStopWaiting>(code ? `/api/bilbobus/stop/${code}` : null, fetcher, LIVE);
+    const key = code ? `/api/bilbobus/stop/${code}` : null;
+    return useLive(key, useSWR<BbStopWaiting>(key, fetcher, LIVE));
 }
 
 export function useBbLine(code: string | null) {
-    return useSWR<BbLineWaiting>(code ? `/api/bilbobus/line/${code}` : null, fetcher, LIVE);
+    const key = code ? `/api/bilbobus/line/${code}` : null;
+    return useLive(key, useSWR<BbLineWaiting>(key, fetcher, LIVE));
 }

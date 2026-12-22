@@ -2,6 +2,8 @@
 
 import { useMemo, useSyncExternalStore } from 'react';
 import useSWR, { mutate, useSWRConfig } from 'swr';
+import { DEPARTED_AFTER_S, markReceived, useLive } from '@/lib/live';
+import { secondsUntil } from './time';
 import { LAST_GOOD_PREFIX, readLastGood, saveLastGood } from './lastGood';
 import type { StationLive, RouteLive, ServiceStatus } from './client';
 import type { IncidentsPayload } from './incidents';
@@ -18,7 +20,10 @@ const fetcher = async <T,>(url: string): Promise<T> => {
         : await fetch(url);
     if (!res.ok) throw new Error(String(res.status));
     const json = (await res.json()) as T;
-    if (isLiveKey(url)) saveLastGood(url.split('&fresh=')[0].split('?fresh=')[0], json);
+    if (isLiveKey(url)) {
+        markReceived(url);
+        saveLastGood(url, json);
+    }
     return json;
 };
 
@@ -37,6 +42,25 @@ const LIVE = {
 
 const isLiveKey = (key: unknown) =>
     typeof key === 'string' && (key.startsWith('/api/metro/station/') || key.startsWith('/api/metro/route'));
+
+/** Quita los trenes que ya han salido y recalcula los minutos desde la hora prevista. */
+function upcoming<T extends { time: string; minutes: number }>(trains: T[], now: number): T[] {
+    return trains.flatMap((t) => {
+        const secs = secondsUntil(t.time, now);
+        if (Number.isNaN(secs)) return [t];
+        if (secs < -DEPARTED_AFTER_S) return [];
+        return [{ ...t, minutes: Math.max(0, Math.floor(secs / 60)) }];
+    });
+}
+
+const PRUNE_STATION = {
+    apply: (d: StationLive, now: number): StationLive => ({ ...d, groups: d.groups.map((g) => ({ ...g, trains: upcoming(g.trains, now) })) }),
+    count: (d: StationLive) => d.groups.reduce((n, g) => n + g.trains.length, 0),
+};
+const PRUNE_ROUTE = {
+    apply: (d: RouteLive, now: number): RouteLive => ({ ...d, trains: upcoming(d.trains, now) }),
+    count: (d: RouteLive) => d.trains.length,
+};
 
 /** Revalida todos los datos en vivo visibles (botón de actualizar). */
 export function refreshMetroLive() {
@@ -57,7 +81,8 @@ export function useOldestFetchedAt(codes: string[]): number | undefined {
 
 /** `full`: varios trenes por sentido (vista de parada). Sin él, la ficha ligera de la home. */
 export function useMetroStation(code: string | null, full = false) {
-    return useSWR<StationLive>(code ? `/api/metro/station/${code}${full ? '?full=1' : ''}` : null, fetcher, LIVE);
+    const key = code ? `/api/metro/station/${code}${full ? '?full=1' : ''}` : null;
+    return useLive(key, useSWR<StationLive>(key, fetcher, LIVE), PRUNE_STATION);
 }
 
 /** Último dato bueno guardado para esa URL. En el servidor y en la primera pintura es `null`. */
@@ -86,7 +111,8 @@ export function useOnline() {
 }
 
 export function useMetroRoute(from: string | null, to: string | null) {
-    return useSWR<RouteLive>(from && to ? `/api/metro/route?from=${from}&to=${to}` : null, fetcher, LIVE);
+    const key = from && to ? `/api/metro/route?from=${from}&to=${to}` : null;
+    return useLive(key, useSWR<RouteLive>(key, fetcher, LIVE), PRUNE_ROUTE);
 }
 
 export function useMetroStatus() {

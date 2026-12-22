@@ -1,0 +1,5 @@
+src/data/
+public/
+node_modules/
+.next/
+pnpm-lock.yaml
